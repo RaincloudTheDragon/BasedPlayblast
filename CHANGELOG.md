@@ -1,3 +1,14 @@
+## [v2.8.2] - 2026-12-02
+
+### Features
+
+- Preferences sidecar JSON so AddonPreferences survive VS Code Reload Addons
+
+### Internal
+
+- Automate release draft notes from CHANGELOG; default tag from `blender_manifest.toml`
+- Vendor `rainys_repo_deployer` (replace bootstrap) and add Dependabot + sync workflow
+
 ## [v2.8.1] - 2026-07-13
 
 ### Features
