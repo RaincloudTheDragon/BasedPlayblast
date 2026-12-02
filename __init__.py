@@ -10,11 +10,14 @@ import weakref
 from bpy.props import (StringProperty, BoolProperty, IntProperty, EnumProperty, PointerProperty, FloatProperty)  # type: ignore
 from bpy.types import (Panel, Operator, PropertyGroup, AddonPreferences)  # type: ignore
 
-from .rainys_repo_bootstrap import ensure_rainys_extensions_repo
+from . import rainys_repo_deployer
 from .utils import compat as compat_utils
 from .utils import encode as encode_utils
 from .utils import ffmpeg_path as ffmpeg_path_utils
 from .utils import flamenco_deploy as flamenco_deploy_utils
+
+# Host-unique Deploy operator class returned by rainys_repo_deployer.register()
+_rainys_repo_deploy_op = None
 
 # Pre-defined items lists for EnumProperties
 RESOLUTION_MODE_ITEMS = [
@@ -4284,14 +4287,6 @@ class BPL_AddonPreferences(AddonPreferences):
         update=_bpl_persist_prefs_sidecar,
     )
 
-    repo_initialized: BoolProperty(
-        name="Rainy's Extensions Added",
-        description="Internal flag to avoid re-adding Rainy's Extensions repository multiple times.",
-        default=False,
-        options={'HIDDEN'},
-        update=_bpl_persist_prefs_sidecar,
-    )
-
     def draw(self, context):
         layout = self.layout
         layout.label(text="BasedPlayblast User Defaults")
@@ -4307,6 +4302,12 @@ class BPL_AddonPreferences(AddonPreferences):
             box.prop(self, "use_flamenco_optix_for_cycles")
             box.prop(self, "flamenco_manager_dir", text="Manager Path")
             box.operator("bpl.deploy_flamenco_scripts", icon='FILE_SCRIPT')
+
+        layout.separator()
+        rainys_repo_deployer.draw_preferences(
+            layout,
+            operator_id="bpl.deploy_rainys_repo",
+        )
 
 def on_load_post(dummy):
     """Applies user defaults after a file is loaded."""
@@ -4357,7 +4358,13 @@ def register():
         default=False
     )
     bpy.app.handlers.load_post.append(on_load_post)
-    ensure_rainys_extensions_repo()
+
+    # Opt-in Rainy's Extensions Deploy operator (prefs UI only; no auto-run)
+    global _rainys_repo_deploy_op
+    _rainys_repo_deploy_op = rainys_repo_deployer.register(
+        "bpl.deploy_rainys_repo"
+    )
+
     try:
         ffmpeg = ffmpeg_path_utils.resolve_ffmpeg_path()
         print(f"[BasedPlayblast] Addon loaded; ffmpeg: {ffmpeg}")
@@ -4373,7 +4380,11 @@ def unregister():
     # Safely remove handler if it exists
     if on_load_post in bpy.app.handlers.load_post:
         bpy.app.handlers.load_post.remove(on_load_post)
-    
+
+    global _rainys_repo_deploy_op
+    rainys_repo_deployer.unregister(_rainys_repo_deploy_op)
+    _rainys_repo_deploy_op = None
+
     # Unregister property for collapsible properties section
     if hasattr(bpy.types.Scene, 'basedplayblast_show_properties'):
         del bpy.types.Scene.basedplayblast_show_properties

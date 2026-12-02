@@ -154,8 +154,8 @@ jobs:
           # Allowlist only — never bundle tests/, blends, or other dev assets
           mkdir -p addon_files/BasedPlayblast
 
-          cp __init__.py rainys_repo_bootstrap.py README.md blender_manifest.toml addon_files/BasedPlayblast/
-          cp -r utils addon_files/BasedPlayblast/
+          cp __init__.py README.md blender_manifest.toml addon_files/BasedPlayblast/
+          cp -r utils rainys_repo_deployer addon_files/BasedPlayblast/
 
           if [ -f "CHANGELOG.md" ]; then
             cp CHANGELOG.md addon_files/BasedPlayblast/

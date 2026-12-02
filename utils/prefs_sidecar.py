@@ -22,7 +22,6 @@ _FLAT_KEYS = (
     "show_flamenco_button",
     "use_flamenco_optix_for_cycles",
     "flamenco_manager_dir",
-    "repo_initialized",
 )
 
 _restoring = False
