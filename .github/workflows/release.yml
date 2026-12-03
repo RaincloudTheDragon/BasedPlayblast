@@ -176,7 +176,7 @@ jobs:
       - name: Upload Release Asset
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: ${{ steps.get_version.outputs.zip_name }}
           tag_name: ${{ steps.get_version.outputs.tag }}
